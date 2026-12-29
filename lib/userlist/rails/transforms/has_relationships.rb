@@ -5,6 +5,7 @@ module Userlist
     module Transforms
       module HasRelationships
         def default_relationships
+          return if destroyed?
           return unless association = Userlist::Rails.find_association_between(relationship_from, relationship_to)
 
           records = model.try(association.name)

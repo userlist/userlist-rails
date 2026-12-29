@@ -1,6 +1,35 @@
 require 'spec_helper'
 
 RSpec.describe Userlist::Rails::Extensions::User do
+  describe 'a user with memberships' do
+    let(:user) { HasManyThrough::User.create!(email: 'foo@example.com') }
+    let(:company) { HasManyThrough::Company.create!(name: 'Example, Inc.') }
+    let(:push) do
+      Userlist::Push.new(
+        user_model: HasManyThrough::User,
+        company_model: HasManyThrough::Company,
+        relationship_model: HasManyThrough::Membership,
+        push_strategy: ->(_method, _path, resource) { resource.to_hash }
+      )
+    end
+
+    before { user.memberships.create!(company: company) }
+
+    it 'should include relationships when pushing a live user' do
+      expect(push.users.push(user)[:relationships].size).to eq(1)
+    end
+
+    it 'should send the destroyed user\'s identifiers without incomplete relationships' do
+      user.define_singleton_method(:userlist_identifier) { 'custom_identifier' }
+      user.destroy!
+
+      payload = push.users.delete(user)
+
+      expect(payload[:identifiers]).to eq([{ scope: 'custom', identifier: 'custom_identifier' }])
+      expect(payload).not_to have_key(:relationships)
+    end
+  end
+
   describe '.from_payload' do
     let(:config) { Userlist.config.merge(user_model: User) }
     let(:user) { User.create(email: 'foo@example.com') }
