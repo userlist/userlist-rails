@@ -58,6 +58,11 @@ RSpec.describe Userlist::Rails::Transforms::Company do
         expect(subject.default_relationships).to eq(company.memberships)
       end
 
+      it 'should omit relationships once the company is destroyed' do
+        company.destroy!
+        expect(subject.default_relationships).to be_nil
+      end
+
       context 'when there explicitly is no relationship model' do
         let(:relationship_model) { nil }
 

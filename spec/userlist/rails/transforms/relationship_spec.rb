@@ -13,6 +13,20 @@ RSpec.describe Userlist::Rails::Transforms::Relationship do
 
   subject { described_class.new(relationship, config) }
 
+  describe '#delete?' do
+    it 'should skip a membership when the user can no longer be loaded' do
+      relationship.reload
+      user.destroy!
+      expect(subject.delete?).to eq(false)
+    end
+
+    it 'should skip a membership when the company can no longer be loaded' do
+      relationship.reload
+      company.destroy!
+      expect(subject.delete?).to eq(false)
+    end
+  end
+
   describe '#default_properties' do
     it 'should generate a default properties hash' do
       expect(subject.default_properties).to eq({})

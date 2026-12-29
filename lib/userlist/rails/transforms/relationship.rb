@@ -12,6 +12,10 @@ module Userlist
           ]
         end
 
+        def delete?
+          super && self[:user].present? && self[:company].present?
+        end
+
         def default_properties
           {}
         end

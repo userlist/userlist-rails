@@ -265,6 +265,8 @@ end
 
 #### Deleting relationships
 
+When a user or company is destroyed, the gem skips automatic relationship lookup for that record. If a membership is destroyed after its user or company is gone, the gem skips the relationship deletion when it can no longer resolve both sides.
+
 It's also possible to delete a relationship from Userlist, using the `Userlist::Push.relationships.delete` method.
 
 ```ruby
